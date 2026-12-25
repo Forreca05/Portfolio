@@ -2,7 +2,7 @@ import { FlipWords } from "./FlipWords"
 import {motion} from "motion/react"
 
 const HeroText = () => {
-  const words = ["Every day", "Every Week", "Every Month"];
+  const words = ["Every Day", "Every Week", "Every Month"];
   const variants = {
     hidden: { opacity: 0, x: -50 },
     visible: { opacity: 1, x: 0 }
@@ -23,7 +23,7 @@ const HeroText = () => {
                 initial="hidden"
                 animate="visible"
                 transition={{delay:1}}>
-                Hi I'm João
+                Hi, I'm João
             </motion.h1>
             <div className="flex flex-col items-start">
                 <motion.p
@@ -33,7 +33,7 @@ const HeroText = () => {
                     initial="hidden"
                     animate="visible"
                     transition={{delay:1.2}}>
-                    An Engineer Student <br />
+                    An Engineering Student <br />
                     Eager to Grow
                 </motion.p>
                 <motion.div
@@ -58,14 +58,14 @@ const HeroText = () => {
         </div>
         {/* Mobile View */}
         <div className="flex flex-col space-y-6 md:hidden">
-            <motion.p 
+            <motion.h1 
                 className="text-4xl font-medium"
                 variants={variants}
                 initial="hidden"
                 animate="visible"
                 transition={{delay:1}}>
                 Hi, I'm João
-            </motion.p>
+            </motion.h1>
             <div>
                 <motion.p 
                     className="text-5xl font-black

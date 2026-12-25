@@ -14,20 +14,21 @@ const About = () => {
                 {/* Grid 1 */}
                 <div className="flex items-end grid-default-color grid-1">
                     <img
-                        src="assets/coding-pov.png"
+                        src="assets/coding-pov.webp"
+                        alt=""
                         className="absolute scale-[1.75] -right-20 -top-4 
                     md:scale-[3] md:left-50 md:inset-y-10 lg:scale-[2.5]"/>
                     <div className="z-10">
                         <p className="headtext">Hi, I'm João Ferreira</p>
                         <p className="subtext">
-                            I'm a 1st year Master's Student of Informatics and Computer Engineering
+                            I'm a 1st year Master's student in Informatics and Computer Engineering
                             at FEUP.
-                            Over the last 3 years i've developed a strong
-                            passion for this field, specially on
-                            Low Level and Systems Programming.
+                            Over the last 3 years I've developed a strong
+                            passion for this field, especially
+                            low-level and systems programming.
                         </p>
-                        <div className="absolute inset-x-0 pointer-evets-none 
-                        -bottom-4 h-1/2 sm:h-1/3 from-indigo" />
+                        <div className="absolute inset-x-0 pointer-events-none 
+                        bottom-0 -z-10 h-3/4 rounded-b-2xl bg-linear-to-t from-indigo via-indigo/85" />
                     </div>
                 </div>
                 {/* Grid 2 */}

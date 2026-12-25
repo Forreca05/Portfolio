@@ -37,8 +37,6 @@ const GLOBE_CONFIG = {
 };
 
 export function Globe({ className, config = GLOBE_CONFIG }) {
-  let phi = 0;
-  let width = 0;
   const canvasRef = useRef(null);
   const pointerInteracting = useRef(null);
   const pointerInteractionMovement = useRef(0);
@@ -66,6 +64,9 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
   };
 
   useEffect(() => {
+    let phi = 0;
+    let width = 0;
+    const canvas = canvasRef.current;
     const onResize = () => {
       if (canvasRef.current) {
         width = canvasRef.current.offsetWidth;
@@ -87,8 +88,16 @@ export function Globe({ className, config = GLOBE_CONFIG }) {
       },
     });
 
-    setTimeout(() => (canvasRef.current.style.opacity = "1"), 0);
+    // Only spin while on screen
+    const observer = new IntersectionObserver(([entry]) =>
+      globe.toggle(entry.isIntersecting)
+    );
+    observer.observe(canvas);
+
+    const fadeIn = setTimeout(() => (canvas.style.opacity = "1"), 0);
     return () => {
+      clearTimeout(fadeIn);
+      observer.disconnect();
       globe.destroy();
       window.removeEventListener("resize", onResize);
     };

@@ -1,7 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import emailjs from "@emailjs/browser"
 import Alert from "../components/Alert"
-import { Particles } from "../components/Particles"
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -11,24 +10,18 @@ const Contact = () => {
   })
 
   const [isLoading, setIsLoading] = useState(false)
-  const [showAlert, setShowAlert] = useState(false)
-  const [alertType, setAlertType] = useState("success")
-  const [alertMessage, setAlertMessage] = useState("")
+  const [alert, setAlert] = useState(null)
+
+  // Hide the alert after a few seconds
+  useEffect(() => {
+    if (!alert) return
+    const timer = setTimeout(() => setAlert(null), 4000)
+    return () => clearTimeout(timer)
+  }, [alert])
 
   // Handle input changes
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
-
-  // Show alert for 3 seconds
-  const showAlertMessage = (type, message) => {
-    setAlertType(type)
-    setAlertMessage(message)
-    setShowAlert(true)
-
-    setTimeout(() => {
-      setShowAlert(false)
-    }, 3000)
   }
 
   // Handle form submission
@@ -37,8 +30,6 @@ const Contact = () => {
     setIsLoading(true)
 
     try {
-      console.log("Form submitted:", formData)
-
       await emailjs.send(
         "service_ffv2uja",
         "template_5ntq5sb",
@@ -54,31 +45,36 @@ const Contact = () => {
 
       setIsLoading(false)
       setFormData({ name: "", email: "", message: "" })
-      showAlertMessage("success", "Your message has been sent successfully!")
+      setAlert({ type: "success", text: "Your message has been sent successfully!" })
     } catch (error) {
-      console.log(error)
+      console.error("EmailJS:", error?.text ?? error)
       setIsLoading(false)
-      showAlertMessage("danger", "Failed to send your message. Please try again.")
+      setAlert({ type: "danger", text: "Failed to send your message. Please try again." })
     }
   }
 
   return (
-    <section className="relative flex items-center justify-center c-space section-spacing">
-      <Particles
-        className="absolute inset-0 -z-50"
-        quantity={100}
-        ease={80}
-        color={"#ffffff"}
-        refresh
-      />
-      {showAlert && <Alert type={alertType} text={alertMessage} />}
+    <section className="relative mt-20 flex min-h-[calc(100svh-71px)] items-start justify-center c-space md:mt-30">
+      <Alert alert={alert} />
 
-      <div className="flex flex-col items-center justify-center max-w-md p-5 mx-auto-border border-white/10 rounded-2xl bg-primary">
+      <div className="flex flex-col items-center justify-center max-w-md p-5 mx-auto border border-white/10 rounded-2xl bg-midnight/60">
         <div className="flex flex-col items-start w-full gap-5 mb-10">
           <h2 className="text-heading">Let's Talk</h2>
           <p className="font-normal text-neutral-400">
             I'm always open to discussing new projects, creative ideas or opportunities to be part of your visions. 
             Feel free to reach out to me. I look forward to connecting with you!
+          </p>
+          <p className="font-normal text-neutral-400">
+            You can also read{" "}
+            <a
+              href="/Joao-Ferreira-CV.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="text-white underline underline-offset-4 focus-visible:outline-2
+              focus-visible:outline-offset-2 focus-visible:outline-aqua"
+            >
+              my CV
+            </a>.
           </p>
         </div>
 
@@ -130,7 +126,8 @@ const Contact = () => {
 
           <button
             type="submit"
-            className="w-full px-1 py-3 text-lg text-center rounded-md cursor-pointer bg-radial from-lavender to-royal hover-animation"
+            disabled={isLoading}
+            className="disabled:cursor-wait disabled:opacity-60 w-full px-1 py-3 text-lg text-center rounded-md cursor-pointer bg-radial from-lavender to-royal hover-animation"
           >
             {isLoading ? "Sending..." : "Send"}
           </button>

@@ -30,7 +30,7 @@ export function Frameworks() {
         ))}
       </OrbitingCircles>
       <OrbitingCircles iconSize={28} radius={100} reverse speed={2}>
-        {skills.reverse().map((skill, index) => (
+        {skills.toReversed().map((skill, index) => (
           <Icon key={index} src={`assets/logos/${skill}.svg`} />
         ))}
       </OrbitingCircles>
@@ -39,6 +39,6 @@ export function Frameworks() {
 }
 
 const Icon = ({src}) => (
-  <img src={src} className="duration-200 rounded-sm
+  <img src={src} alt="" className="duration-200 rounded-sm
   hover:scale-110"/>
 )

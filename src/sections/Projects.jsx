@@ -1,31 +1,38 @@
 import { useState } from "react"
-import Project from "../components/Project"
-import ProjectPreview from "../components/ProjectPreview"
+import ProjectCarousel from "../components/ProjectCarousel"
+import ProjectDetails from "../components/ProjectDetails"
 import { myProjects } from "../constants"
 
+// Fisher-Yates: every order is equally likely
+const shuffle = (items) => {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
+
+// Opens with a different featured project on each visit. The rest keep their
+// order in the list, from most to least relevant.
+const createOrder = () => [
+  ...shuffle(myProjects.filter((project) => project.featured)),
+  ...myProjects.filter((project) => !project.featured),
+]
+
 const Projects = () => {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const [projects] = useState(createOrder)
+  const [selected, setSelected] = useState(null)
 
   return (
-    <section className="relative c-space section-spacing">
-        <h2 className="text-heading">My Selected Projects</h2>
-        <div className="bg-linear-to-r from-transparent
-        via-neutral-700 to-transparent mt-12 h-px w-full"></div>
+    <section className="c-space mt-20 md:mt-30">
+      <h2 className="text-heading">My Selected Projects</h2>
 
-        <div className="mt-4 grid grid-cols-1 gap-x-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <ol className="min-w-0">
-            {myProjects.map((project, index) => (
-                <Project
-                  key={project.id}
-                  index={index}
-                  isActive={index === activeIndex}
-                  onActivate={() => setActiveIndex(index)}
-                  {...project}
-                />
-            ))}
-          </ol>
-          <ProjectPreview project={myProjects[activeIndex]} total={myProjects.length} />
-        </div>
+      <div className="mt-12">
+        <ProjectCarousel projects={projects} isDialogOpen={selected !== null} onOpen={setSelected} />
+      </div>
+
+      {selected && <ProjectDetails project={selected} onClose={() => setSelected(null)} />}
     </section>
   )
 }

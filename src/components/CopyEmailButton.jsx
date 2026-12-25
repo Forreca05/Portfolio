@@ -1,14 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react"
 const CopyEmailButton = () => {
   const [copied, setCopied] = useState(false);
   const email = "joaopedronf6b@gmail.com"
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(email)
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    navigator.clipboard?.writeText(email).then(
+      () => setCopied(true),
+      () => window.location.assign(`mailto:${email}`)
+    )
   }
+
+  useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timer)
+  }, [copied])
+
   return (
     <motion.button 
         onClick={copyToClipboard}
@@ -28,7 +36,7 @@ const CopyEmailButton = () => {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.1, ease: "easeInOut" }}
             >
-                <img src="assets/copy-done.svg" className="w-5" alt="copy icon" />
+                <img src="assets/copy-done.svg" className="w-5" alt="" />
                 Email Address Copied!
             </motion.p>
         ) : (
@@ -40,7 +48,7 @@ const CopyEmailButton = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.1 }}
             >
-                <img src="assets/copy.svg" className="w-5" alt="copy icon"/>
+                <img src="assets/copy.svg" className="w-5" alt=""/>
                 Copy Email Address
             </motion.p>
         )}

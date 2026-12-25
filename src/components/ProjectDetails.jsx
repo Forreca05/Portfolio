@@ -1,171 +1,112 @@
-import { useState } from "react"
-import { motion } from "motion/react"
+import { useEffect, useRef, useState } from "react"
+import { TagList } from "./ProjectCard"
 
-const ProjectDetails = ({
-  title,
-  description,
-  subDescription,
-  href,
-  liveHref,
-  image,
-  tags,
-  closeModal
-}) => {
+const ARROW_BUTTON = `absolute top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center
+  justify-center rounded-full bg-midnight/80 transition-colors hover:bg-royal`
 
-  const images = Array.isArray(image) ? image.filter(Boolean) : (image ? [image] : [])
-  const hasMedia = images.length > 0
-  const hasMultiple = images.length > 1
+// A native modal dialog: focus trapping and Escape come from the browser.
+const ProjectDetails = ({ project, onClose }) => {
+  const { title, description, subDescription, href, liveHref, image, tags } = project
+  const dialog = useRef(null)
+  const [current, setCurrent] = useState(0)
 
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const currentImage = hasMedia ? images[currentIndex] : null
-  const isVideo = hasMedia && currentImage.endsWith(".mp4")
+  const media = [image].flat().filter(Boolean)
+  const src = media[current]
+  const step = (by) => setCurrent((i) => (i + by + media.length) % media.length)
 
-  const goToPrevious = () => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
-  }
-
-  const goToNext = () => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
-  }
+  useEffect(() => {
+    const page = document.documentElement
+    dialog.current.showModal()
+    page.style.overflow = "hidden"
+    return () => {
+      page.style.overflow = ""
+    }
+  }, [])
 
   return (
-    <div
-      onClick={closeModal}
-      className="fixed inset-0 z-50 flex items-center justify-center
-      w-full h-full overflow-y-auto backdrop-blur-sm p-4"
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onClick={(e) => e.target === dialog.current && dialog.current.close()}
+      aria-labelledby="project-title"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl
+      border border-white/10 bg-midnight text-white shadow-2xl shadow-black scheme-dark
+      [scrollbar-color:#5c33cc_#06091f] [scrollbar-width:thin]
+      backdrop:bg-black/60 backdrop:backdrop-blur-sm
+      transition duration-300 starting:scale-95 starting:opacity-0 motion-reduce:transition-none"
     >
-      <motion.div
-        onClick={(e) => e.stopPropagation()}
-        className={`relative max-w-2xl max-h-[90vh] overflow-y-auto border shadow-sm rounded-2xl
-        bg-linear-to-l from-midnight to-navy border-white/10
-        ${!hasMedia ? "pt-6" : ""}`}
-        initial={{ opacity: 0, scale: 0.5 }}
-        animate={{ opacity: 1, scale: 1 }}
+      <button
+        type="button"
+        onClick={() => dialog.current.close()}
+        aria-label="Close"
+        className="absolute right-4 top-4 z-10 flex size-10 cursor-pointer items-center
+        justify-center rounded-full bg-midnight/80 transition-colors hover:bg-royal"
       >
-        <button
-          onClick={closeModal}
-          className="absolute z-10 p-2 rounded-sm top-5 right-5
-          bg-midnight hover:bg-gray-500"
-        >
-          <img src="assets/close.svg" className="w-6 h-6" />
-        </button>
+        <img src="/assets/close.svg" alt="" className="size-5" />
+      </button>
 
-        {/* Media (optional) */}
-        {hasMedia && (
-          <div className="relative">
-            {isVideo ? (
-              <video
-                src={currentImage}
-                controls
-                className="mx-auto max-h-[40vh] w-full object-contain rounded-t-2xl"
-              />
-            ) : (
-              <img
-                src={currentImage}
-                className="max-w-full max-h-[50vh] w-full object-contain mx-auto rounded-t-2xl"
-              />
-            )}
-
-            {hasMultiple && (
-              <>
-                <button
-                  onClick={goToPrevious}
-                  aria-label="Previous image"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full
-                  bg-midnight/70 hover:bg-gray-500 cursor-pointer"
-                >
-                  <img
-                    src="assets/arrow-right.svg"
-                    className="w-4 rotate-180"
-                  />
-                </button>
-
-                <button
-                  onClick={goToNext}
-                  aria-label="Next image"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full
-                  bg-midnight/70 hover:bg-gray-500 cursor-pointer"
-                >
-                  <img src="assets/arrow-right.svg" className="w-4" />
-                </button>
-
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
-                  {images.map((_, index) => (
-                    <button
-                      key={index}
-                      onClick={() => setCurrentIndex(index)}
-                      aria-label={`Go to image ${index + 1}`}
-                      className={`size-2 rounded-full cursor-pointer transition-colors
-                      ${index === currentIndex ? "bg-white" : "bg-white/40"}`}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        <div className="p-5">
-          <h5 className="mb-2 text-2xl font-bold text-white">
-            {title}
-          </h5>
-
-          <p className="mb-3 font-normal text-neutral-400">
-            {description}
-          </p>
-
-          {subDescription.map((sub, index) => (
-            <p
-              key={index}
-              className="mb-3 font-normal text-neutral-400"
-            >
-              {sub}
-            </p>
-          ))}
-
-          <div className="flex items-center justify-between mt-4">
-            <div className="flex gap-3">
-              {tags.map((tag) => (
-                <img
-                  key={tag.id}
-                  src={tag.path}
-                  alt={tag.name}
-                  className="rounded-lg size-10 hover-animation"
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center gap-5">
-              {liveHref && (
-                <a
-                  href={liveHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1
-                  font-medium cursor-pointer hover-animation"
-                >
-                  Live Demo
-                  <img src="assets/arrow-up.svg" className="size-4" />
-                </a>
-              )}
-
-              {href && (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1
-                  font-medium cursor-pointer hover-animation"
-                >
-                  View Project
-                  <img src="assets/arrow-up.svg" className="size-4" />
-                </a>
-              )}
-            </div>
-          </div>
+      {src && (
+        <div className="relative aspect-video bg-black/50">
+          {src.endsWith(".mp4") ? (
+            <video key={src} src={src} controls autoPlay muted loop playsInline className="size-full object-contain" />
+          ) : (
+            <img src={src} alt={`${title} screenshot`} className="size-full object-contain" />
+          )}
+          {media.length > 1 && (
+            <>
+              <button type="button" onClick={() => step(-1)} aria-label="Previous image" className={`left-3 ${ARROW_BUTTON}`}>
+                <img src="/assets/arrow-right.svg" alt="" className="w-4 rotate-180" />
+              </button>
+              <button type="button" onClick={() => step(1)} aria-label="Next image" className={`right-3 ${ARROW_BUTTON}`}>
+                <img src="/assets/arrow-right.svg" alt="" className="w-4" />
+              </button>
+              <span className="absolute left-4 top-4 rounded-full bg-midnight/80 px-3 py-1 text-xs tabular-nums">
+                {current + 1} / {media.length}
+              </span>
+            </>
+          )}
         </div>
-      </motion.div>
-    </div>
+      )}
+
+      <div className="p-6 md:p-8">
+        <h3 id="project-title" className={`text-2xl font-bold md:text-3xl ${src ? "" : "pr-12"}`}>
+          {title}
+        </h3>
+        <p className="mt-3 text-neutral-300">{description}</p>
+        <TagList tags={tags} className="mt-5" />
+
+        <ul className="mt-6 list-disc space-y-3 border-t border-white/10 pl-5 pt-6 text-neutral-400 marker:text-lavender">
+          {subDescription.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          {liveHref && (
+            <a
+              href={liveHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-royal px-5 py-2.5 font-medium transition-colors hover:bg-lavender"
+            >
+              Live demo
+              <img src="/assets/arrow-up.svg" alt="" className="size-4" />
+            </a>
+          )}
+          {href && (
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 font-medium transition-colors hover:border-white/50 hover:bg-white/5"
+            >
+              View code
+              <img src="/assets/arrow-up.svg" alt="" className="size-4" />
+            </a>
+          )}
+        </div>
+      </div>
+    </dialog>
   )
 }
 

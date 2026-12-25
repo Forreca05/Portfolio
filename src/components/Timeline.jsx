@@ -1,81 +1,63 @@
-"use client";;
-import { useScroll, useTransform, motion } from "motion/react";
-import React, { useEffect, useRef, useState } from "react";
+import { useRef } from "react"
+import { MotionConfig, motion, useScroll, useSpring } from "motion/react"
 
-export const Timeline = ({
-  data
-}) => {
-  const ref = useRef(null);
-  const containerRef = useRef(null);
-  const [height, setHeight] = useState(0);
-
-  useEffect(() => {
-    if (ref.current) {
-      const rect = ref.current.getBoundingClientRect();
-      setHeight(rect.height);
-    }
-  }, [ref]);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 10%", "end 50%"],
-  });
-
-  const heightTransform = useTransform(scrollYProgress, [0, 1], [0, height]);
-  const opacityTransform = useTransform(scrollYProgress, [0, 0.1], [0, 1]);
-
-  return (
-    <div
-      className="c-space section-spacing"
-      ref={containerRef}>
-      <h2 className="text-heading">My Work Experiences</h2>
-      <div ref={ref} className="relative pb-20">
-        {data.map((item, index) => (
-          <div key={index} className="flex justify-start pt-10 md:pt-40 md:gap-10">
-            <div
-              className="sticky flex flex-col md:flex-row z-40 items-center top-40 self-start max-w-xs lg:max-w-sm md:w-full">
-              <div
-                className="h-10 absolute w-10 rounded-full -left-3.75 bg-midnight flex items-center justify-center">
-                <div
-                  className="h-4 w-4 rounded-full bg-neutral-800 border border-neutral-700 p-2" />
-              </div>
-              <div className="flex-col hidden gap-2 text-xl
-              font-bold md:flex md:pl-20 md:text-4xl 
-              text-neutral-300">
-                <h3>{item.date}</h3>
-                <h3 className="text-3xl text-neutral-400">{item.job}</h3>
-                <h3 className="text-3xl text-neutral-500">{item.institution}</h3>
-              </div>
-            </div>
-
-            <div className="relative pl-20 pr-4 md:pl-4 w-full">
-              <div className="block mb-4 text-2xl font-bold
-              text-left text-neutral-300 md:hidden">
-                <h3>{item.date}</h3>
-                <h3>{item.job}</h3>
-              </div>
-              {item.contents.map((content, index) => (
-                <p className="mb-3 font-normal text-neutral-400"
-                key={index}>
-                    {content}
-                </p>
-              ))}
-            </div>
-          </div>
+// The line fills up to the middle of the screen, and each dot lights up as
+// the line reaches it.
+const Entry = ({ date, job, institution, contents }) => (
+  <li className="relative pl-10 md:pl-16">
+    <motion.span
+      aria-hidden="true"
+      className="absolute left-0 top-1.5 size-4 rounded-full border-2 border-lavender md:top-2.5"
+      initial={{ backgroundColor: "#161a31" }}
+      whileInView={{ backgroundColor: "#7a57db" }}
+      viewport={{ margin: "0px 0px -50% 0px" }}
+      transition={{ duration: 0.35 }}
+    />
+    <div className="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-12">
+      <div className="font-bold">
+        <p className="text-xl text-neutral-300 md:text-3xl">{date}</p>
+        <h3 className="mt-1 text-xl text-white md:text-2xl">{job}</h3>
+        <p className="mt-1 text-lg text-neutral-400 md:text-xl">{institution}</p>
+      </div>
+      <div className="space-y-3 text-neutral-400 md:pt-1.5">
+        {contents.map((content) => (
+          <p key={content}>{content}</p>
         ))}
-        <div
-          style={{
-            height: height + "px",
-          }}
-          className="absolute md:left-1 left-1 top-0 overflow-hidden w-0.5 bg-[linear-gradient(to_bottom,var(--tw-gradient-stops))] from-transparent from-0% via-neutral-700 to-transparent to-99%  mask-[linear-gradient(to_bottom,transparent_0%,black_10%,black_90%,transparent_100%)] ">
-          <motion.div
-            style={{
-              height: heightTransform,
-              opacity: opacityTransform,
-            }}
-            className="absolute inset-x-0 top-0  w-0.5 bg-linear-to-t from-purple-500 via-lavender/50 to-transparent from-0% via-10% rounded-full" />
-        </div>
       </div>
     </div>
-  );
-};
+  </li>
+)
+
+export const Timeline = ({ data }) => {
+  const listRef = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 50%", "end 50%"],
+  })
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="c-space section-spacing">
+        <h2 className="text-heading">My Work Experiences</h2>
+        <div ref={listRef} className="relative mt-12 md:mt-16">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-[7px] top-2 w-0.5 overflow-hidden rounded-full
+            bg-white/10 mask-[linear-gradient(black_90%,transparent)]"
+          >
+            <motion.div
+              style={{ scaleY: progress }}
+              className="h-full w-full origin-top bg-lavender"
+            />
+          </div>
+          <ol className="space-y-16 pb-16 md:space-y-24">
+            {data.map((item) => (
+              <Entry key={`${item.institution}-${item.date}`} {...item} />
+            ))}
+          </ol>
+        </div>
+      </div>
+    </MotionConfig>
+  )
+}
